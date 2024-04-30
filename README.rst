@@ -34,7 +34,7 @@ Features
 
 Requires Python 3.10 or later, see installation.
 
-See the `Documentation <http://radiac.net/projects/mara/documentation/>`_
+See the `Documentation <https://python-mara.readthedocs.io/en/latest/>`_
 for details of how Mara works.
 
 Note: Version 2.0.z is in development, and the API is subject to change without notice.
@@ -45,7 +45,7 @@ Quickstart
 ==========
 
 Install Mara with ``pip install mara``, then write your service using
-`event handlers <http://radiac.net/projects/mara/documentation/api/events/>`_.
+`event handlers <https://python-mara.readthedocs.io/en/latest/events.html>`_.
 
 A minimal Mara service looks something like this::
 
@@ -55,7 +55,7 @@ A minimal Mara service looks something like this::
     app = App()
     app.add_server(SocketServer(host="127.0.0.1", port=9000))
 
-    @app.listen(events.Receive)
+    @app.on(events.Receive)
     async def echo(event: events.Receive):
         event.client.write(event.data)
 
@@ -71,5 +71,5 @@ Save it as ``echo.py`` and run it::
 Take a look at the
 `examples <https://github.com/radiac/mara/tree/master/examples>`_ to see how to
 start writing more complex services, or read the
-`documentation <http://radiac.net/projects/mara/documentation/>`_ for
+`documentation <https://python-mara.readthedocs.io/en/latest/>`_ for
 details of how Mara works.

@@ -2,20 +2,18 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
+from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any
 
 from ..events import Event
 
+# Type aliases
+HandlerType = Callable[[Event], Awaitable[None]]
+FilterType = dict[str, Any]
+EventsType = dict[type[Event], list[tuple[HandlerType, FilterType]]]
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
-
     from .app import App
-
-    # Type aliases
-    HandlerType = Callable[[Event], Awaitable[None]]
-    FilterType = dict[str, Any]
-    EventsType = dict[type[Event], list[tuple[HandlerType, FilterType]]]
 
 
 logger = logging.getLogger("mara.event")

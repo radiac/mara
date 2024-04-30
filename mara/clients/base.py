@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING, Generic, TypeVar
 from ..events import Connect, Disconnect, Receive
 from ..storage.dict import DictStore
 
-
 if TYPE_CHECKING:
     from ..servers import AbstractServer
 

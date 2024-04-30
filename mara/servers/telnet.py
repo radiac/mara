@@ -5,7 +5,6 @@ Wrapper around telnetlib3, https://pypi.org/project/telnetlib3/
 """
 from __future__ import annotations
 
-from telnetlib3 import TelnetReader, TelnetWriter
 
 from ..clients.telnet import TelnetClient
 from ..constants import DEFAULT_HOST, DEFAULT_PORT
@@ -49,7 +48,7 @@ class TelnetServer(AbstractAsyncioServer):
             port=self.port,
         )
 
-    async def handle_connect(self, reader: TelnetReader, writer: TelnetWriter):
+    async def handle_connect(self, reader: telnetlib3.TelnetReader, writer: telnetlib3.TelnetWriter):
         client: TelnetClient = self.client_class(
             server=self, reader=reader, writer=writer
         )

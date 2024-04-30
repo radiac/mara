@@ -9,12 +9,10 @@ import time
 from typing import TYPE_CHECKING
 
 import pytest
-
 from mara.app.app import Status
 from mara.servers.socket import AbstractSocketServer
 
 from .constants import TEST_HOST, TEST_PORT
-
 
 logger = logging.getLogger("tests.fixtures.harness")
 

@@ -1,10 +1,10 @@
 """
 Client events
 """
+
 from __future__ import annotations
 
 from .base import Event
-
 
 __all__ = ["Client", "Connect", "Receive", "Disconnect"]
 
@@ -15,6 +15,7 @@ class Client(Event):
     def __init__(self, client):
         super(Client, self).__init__()
         self.client = client
+        self.server = getattr(client, "server", None)
 
     def __str__(self):
         msg = super(Client, self).__str__().strip()

@@ -9,7 +9,6 @@ from ..status import Status
 from . import event_manager
 from .logging import configure as configure_logging
 
-
 if TYPE_CHECKING:
     from ..servers import AbstractServer
     from ..timers import AbstractTimer
@@ -109,6 +108,7 @@ class App:
 
         # TODO: Should add some more logic around here from asyncio.run
         self.loop = loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
         logger.debug("Loop starting")
         loop.run_until_complete(self.events.trigger(PreStart()))
 
@@ -121,6 +121,7 @@ class App:
         logger.debug("Loop running")
         self._status = Status.RUNNING
         loop.run_until_complete(self.events.trigger(PostStart()))
+
         try:
             loop.run_forever()
         finally:
@@ -152,7 +153,7 @@ class App:
         except Exception:
             logger.exception("Task failed")
 
-    def listen(
+    def on(
         self,
         event_class: type[Event],
         handler: event_manager.HandlerType | None = None,
@@ -169,11 +170,17 @@ class App:
 
         Can be called directly::
 
-            app.listen(Event, handler)
+            app.on(Event, handler)
 
         or can be called as a decorator with no handler argument::
 
-            @app.listen(Event)
+            @app.on(Event)
+            async def callback(event):
+                ...
+
+        and can filter based on event attributes
+
+            @app.on(ServerEvent, server=telnet)
             async def callback(event):
                 ...
         """

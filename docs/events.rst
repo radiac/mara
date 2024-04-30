@@ -14,7 +14,7 @@ are able to modify it for future handlers if they wish.
 
 For example::
 
-    @app.listen(events.Receive)
+    @app.on(events.Receive)
     async def echo(event: events.Receive):
         event.client.write(event.data)
 
@@ -25,6 +25,23 @@ are defined. If a handler does not want later handlers to receive the event, it 
 
 Events also are bubbled up to superclass handlers  - see :ref:`event_inheritance` for
 more details.
+
+Filtering
+---------
+
+When binding events, you can also specify that the event must have certain attributes
+and values::
+
+    @app.on(events.Receive, server=smtp_server, data="EHLO")
+    def smtp_greeting(event):
+        ...
+
+Because you will often want to filter by server, you can use the ``server.on`` method to
+automatically filter::
+
+    @smtp_server.on(events.Receive):
+    def smtp_handler(event, data="EHLO"):
+        ...
 
 
 .. _event_inheritance:

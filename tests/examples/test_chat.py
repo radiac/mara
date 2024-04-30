@@ -1,6 +1,5 @@
 import pytest
-
-from examples.chat import app as chat_app
+from examples.chat_socket import app as chat_app
 
 
 @pytest.fixture(autouse=True)

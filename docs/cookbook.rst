@@ -15,7 +15,7 @@ read loop, blocking any data from that client until the event is completely hand
 This means that an event can effectively pause the read loop for that client and capture
 inbound content ``client.read()``::
 
-    @app.listen(events.Connect)
+    @app.on(events.Connect)
     async def login(event: events.Connect):
         event.client.write("Username: ", end="")
         username: str = event.client.read()

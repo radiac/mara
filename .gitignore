@@ -6,3 +6,4 @@ mara.egg-info
 .*_cache
 htmlcov
 docs/_*
+examples/ssl.*

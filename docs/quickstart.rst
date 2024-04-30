@@ -20,7 +20,7 @@ A minimal Mara service looks something like this::
     app = App()
     app.add_server(SocketServer(host="127.0.0.1", port=9000))
 
-    @app.listen(events.Receive)
+    @app.on(events.Receive)
     async def echo(event: events.Receive):
         event.client.write(event.data)
 
@@ -51,7 +51,7 @@ Lets look at the code in more detail:
 #.  Next we add an event handler, ``echo(...)``.
 
     We define an async function which accepts a single argument, ``event``, and then
-    use the ``@app.listen`` decorator to register it with the app.
+    use the ``@app.on`` decorator to register it with the app.
 
 #.  When an event of the type ``Receive`` is triggered, the ``echo`` function will be
     called with the current event object as the only argument.

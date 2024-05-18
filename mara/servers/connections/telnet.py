@@ -4,13 +4,13 @@ from typing import TYPE_CHECKING
 
 from telnetlib3 import TelnetReader, TelnetWriter
 
-from .base import AbstractClient
+from .base import AbstractConnection
 
 if TYPE_CHECKING:
     from ..servers.telnet import TelnetServer
 
 
-class TelnetClient(AbstractClient[str]):
+class TelnetConnection(AbstractConnection[str]):
     reader: TelnetReader
     writer: TelnetWriter
     _str: str | None = None

@@ -1,4 +1,4 @@
-from . import clients, events, servers  # noqa
+from . import events, servers  # noqa
 from .app import App  # noqa
 
 

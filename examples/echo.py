@@ -9,7 +9,7 @@ app.add_server(SocketServer(host="0", port=9000))
 
 @app.on(events.Receive)
 async def echo(event: events.Receive):
-    event.client.write(event.data)
+    event.connection.write(event.data)
 
 
 if __name__ == "__main__":

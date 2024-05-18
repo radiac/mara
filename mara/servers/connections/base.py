@@ -4,19 +4,19 @@ import asyncio
 import logging
 from typing import TYPE_CHECKING, Generic, TypeVar
 
-from ..events import Connect, Disconnect, Receive
-from ..storage.dict import DictStore
+from ...events import Connect, Disconnect, Receive
+from ...storage.dict import DictStore
 
 if TYPE_CHECKING:
-    from ..servers import AbstractServer
+    from ..base import AbstractServer
 
 
 ContentType = TypeVar("ContentType")
 
-logger = logging.getLogger("mara.client")
+logger = logging.getLogger("mara.connection")
 
 
-class AbstractClient(Generic[ContentType]):
+class AbstractConnection(Generic[ContentType]):
     server: AbstractServer
     connected: bool
     read_task: asyncio.Task
@@ -56,26 +56,30 @@ class AbstractClient(Generic[ContentType]):
         raise NotImplementedError()
 
     async def close(self):
-        logger.info(f"Client {self} closed")
+        logger.info(f"Connection {self} closed")
         await self.server.disconnected(self)
 
     def run(self):
         """
-        Add the client read and write tasks to the app's loop
+        Add the connection read and write tasks to the app's loop
         """
+        if not self.server.app:
+            raise ValueError("Connection read loop must be part of an active server")
         self.read_task = self.server.app.create_task(self._read_loop())
         self.write_task = self.server.app.create_task(self._write_loop())
 
     async def _read_loop(self):
         app = self.server.app
+        if not app:
+            raise ValueError("Connection read loop must be part of an active server")
         await app.events.trigger(Connect(self))
-        logger.info(f"Client {self} connected")
+        logger.info(f"Connection {self} connected")
         while self.connected:
             data: ContentType = await self.read()
             if data:
                 await app.events.trigger(Receive(self, data))
 
-        logger.info(f"Client {self} disconnected")
+        logger.info(f"Connection {self} disconnected")
         await app.events.trigger(Disconnect(self))
 
     async def _write_loop(self):

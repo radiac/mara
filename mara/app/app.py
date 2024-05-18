@@ -19,7 +19,7 @@ logger = logging.getLogger("mara.app")
 
 class App:
     """
-    Orchestrate servers, clients and tasks
+    Orchestrate servers and tasks
     """
 
     loop: asyncio.AbstractEventLoop | None = None
@@ -30,8 +30,6 @@ class App:
 
     def __init__(self):
         self.servers = []
-        # TODO: move clients to server
-        self.clients = []
         self.timers = []
 
         self.events = event_manager.EventManager(self)

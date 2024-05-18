@@ -16,7 +16,7 @@ For example::
 
     @app.on(events.Receive)
     async def echo(event: events.Receive):
-        event.client.write(event.data)
+        event.connection.write(event.data)
 
 
 Multiple handlers can listen to a single event; they will be called in the order they
@@ -50,10 +50,10 @@ Event inheritance
 =================
 
 It is often desirable to bind a handler to listen to a category of events; for
-example, if you want to extend all client events by adding a user attribute.
+example, if you want to extend all connection events by adding a user attribute.
 
 To make this easy, Mara lets you bind a handler to an event base class. For
-example, a handler bound to ``events.Client`` will also be called for
+example, a handler bound to ``events.Connection`` will also be called for
 ``Receive``, ``Connect`` and ``Disconnect`` events.
 
 The order that handlers are bound is still respected.

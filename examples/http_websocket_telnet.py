@@ -20,16 +20,16 @@ def home(request):
 
 @app.on(events.Connect)
 async def connect(event: events.Connect):
-    event.client.write("Hello")
+    event.connection.write("Hello")
 
 
 @app.on(events.Receive)
 async def receive(event):
     data = event.data
-    msg = f"{event.client}: {data}"
+    msg = f"{event.connection}: {data}"
     for server in app.servers:
-        for client in server.clients:
-            client.write(msg)
+        for connection in server.connections:
+            connection.write(msg)
 
 
 def get_html():

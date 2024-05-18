@@ -8,22 +8,23 @@ Tips and tricks for working with Mara
 Capture user input
 ==================
 
-Each client instance reads from its connection in its own async read loop, and raises a
-``Receive`` event when data is received. This event is then handled within that client's
-read loop, blocking any data from that client until the event is completely handled.
+Each connection instance reads from its connection in its own async read loop, and
+raises a ``Receive`` event when data is received. This event is then handled within that
+connection's read loop, blocking any data from that connection until the event is
+completely handled.
 
-This means that an event can effectively pause the read loop for that client and capture
-inbound content ``client.read()``::
+This means that an event can effectively pause the read loop for that connection and
+capture inbound content ``connection.read()``::
 
     @app.on(events.Connect)
     async def login(event: events.Connect):
-        event.client.write("Username: ", end="")
-        username: str = event.client.read()
-        event.client.write(f"Welcome, {username}")
+        event.connection.write("Username: ", end="")
+        username: str = event.connection.read()
+        event.connection.write(f"Welcome, {username}")
 
-Here the ``client.read()`` will capture the first input from a user, and will not
+Here the ``connection.read()`` will capture the first input from a user, and will not
 trigger a ``Receive`` event.
 
-Note that clients can write during an event, as outgoing data is sent using a separate
-async write loop. You may want to call ``await event.client.flush()`` to ensure the data
-has been sent before continuing.
+Note that connections can write during an event, as outgoing data is sent using a
+separate async write loop. You may want to call ``await event.connection.flush()`` to
+ensure the data has been sent before continuing.

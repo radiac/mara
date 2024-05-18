@@ -2,7 +2,7 @@
 Server classes
 ==============
 
-Each server has a corresponding client, which is created automatically when a new
+Each server has a corresponding connection, which is created automatically when a new
 connection is made.
 
 
@@ -15,7 +15,7 @@ This is a low-level socket server which reads and writes bytes.
 	:members:
 	:show-inheritance:
 
-.. autoclass:: mara.servers.socket.SocketClient
+.. autoclass:: mara.servers.socket.SocketConnection
 	:members:
 	:show-inheritance:
 
@@ -29,6 +29,6 @@ This wraps the ``SocketServer`` to read and write text ``str``.
 	:members:
 	:show-inheritance:
 
-.. autoclass:: mara.servers.socket.TextClient
+.. autoclass:: mara.servers.socket.TextConnection
 	:members:
 	:show-inheritance:

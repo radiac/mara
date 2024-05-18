@@ -3,13 +3,12 @@ Telnet server
 
 Wrapper around telnetlib3, https://pypi.org/project/telnetlib3/
 """
+
 from __future__ import annotations
 
-
-from ..clients.telnet import TelnetClient
 from ..constants import DEFAULT_HOST, DEFAULT_PORT
 from .base import AbstractAsyncioServer
-
+from .connections.telnet import TelnetConnection
 
 try:
     import telnetlib3
@@ -18,7 +17,7 @@ except ImportError:
 
 
 class TelnetServer(AbstractAsyncioServer):
-    client_class: type[TelnetClient] = TelnetClient
+    connection_class: type[TelnetConnection] = TelnetConnection
 
     def __init__(
         self, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, **telnet_kwargs
@@ -38,8 +37,7 @@ class TelnetServer(AbstractAsyncioServer):
 
     async def create(self):
         await super().create()
-        loop = self.app.loop
-        if loop is None:
+        if not self.app or (loop := self.app.loop) is None:
             raise ValueError("Cannot start TelnetServer without running loop")
 
         self.server = await loop.create_server(
@@ -48,8 +46,10 @@ class TelnetServer(AbstractAsyncioServer):
             port=self.port,
         )
 
-    async def handle_connect(self, reader: telnetlib3.TelnetReader, writer: telnetlib3.TelnetWriter):
-        client: TelnetClient = self.client_class(
+    async def handle_connect(
+        self, reader: telnetlib3.TelnetReader, writer: telnetlib3.TelnetWriter
+    ):
+        connection: TelnetConnection = self.connection_class(
             server=self, reader=reader, writer=writer
         )
-        await self.connected(client)
+        await self.connected(connection)

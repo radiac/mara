@@ -5,15 +5,15 @@ import logging
 from pathlib import Path
 from ssl import Purpose, SSLContext, create_default_context
 
-from ..clients.socket import SocketClient, SocketMixin, TextClient
 from ..constants import DEFAULT_HOST, DEFAULT_PORT
 from .base import AbstractAsyncioServer
+from .connections.socket import SocketConnection, SocketMixin, TextConnection
 
 logger = logging.getLogger("mara.server")
 
 
 class AbstractSocketServer(AbstractAsyncioServer):
-    client_class: type[SocketMixin]
+    connection_class: type[SocketMixin]
     _host: str
     _port: int
     _ssl_context: SSLContext | None = None
@@ -60,15 +60,15 @@ class AbstractSocketServer(AbstractAsyncioServer):
     async def handle_connect(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ):
-        client: SocketMixin = self.client_class(
+        connection: SocketMixin = self.connection_class(
             server=self, reader=reader, writer=writer
         )
-        await self.connected(client)
+        await self.connected(connection)
 
 
 class SocketServer(AbstractSocketServer):
-    client_class: type[SocketClient] = SocketClient
+    connection_class: type[SocketConnection] = SocketConnection
 
 
 class TextServer(AbstractSocketServer):
-    client_class: type[TextClient] = TextClient
+    connection_class: type[TextConnection] = TextConnection

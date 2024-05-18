@@ -11,21 +11,57 @@ are available by installing the development branch from github (see
 Changelog
 =========
 
-2.0.0, TBC
------------------
+2.1.0, TBC
+------------
 
-:ref:`Upgrading from earlier versions <upgrade_0-6-3>`.
+Features:
+
+* Added SSL/TLS support to socket server
+* Added support for HTTP and websockets using aiohttp
+* Added support for ``@server.on`` for easier event filtering to a server
+
+Internal:
+
+* Moved ``mara.clients`` to ``mara.server.connections``
+* Renamed ``*Client`` classes to ``*Connection``
+* Changed ``server.clients`` to ``server.connections``
+* Changed ``ClientEvent.client`` to ``ConnectionEvent.connection``
+
+Bugfixes:
+
+* Fixed issue with multiple telnet servers
+
+
+2.0.0, 2022-11-18
+-----------------
 
 Features:
 
 * Moved to an asyncio loop
 * Added support for multiple servers
+* Telnet support using telnetlib3
 
 
 Known issues:
 
 * Removed contrib modules - will return as a separate package
 * Angel is not implemented yet
+
+
+Mara 0.6.3 was the last release of version 1 of Mara. Although Version 2 has a similar
+API, it is a complete rewrite and most user code will need to be updated and refactored.
+
+The key differences are:
+
+* ``mara.Service`` is now ``mara.App``, and now uses asyncio.
+* Servers must be defined and added using ``add_server``
+* Event handlers need to be ``async``. Handler classes have been removed. To capture
+  user data a handler must ``await event.client.read()`` instead of calling ``yield``.
+* Timers are now defined as instances.
+* All contrib modules have been removed in version 2. These will be brought back as a
+  separate package.
+* Version 2.0.0 is missing the angel, ``mara`` command, and telnet support.
+  These are planned for a future version.
 
 
 0.7.0, Not released

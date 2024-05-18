@@ -10,5 +10,5 @@ from .app import (  # noqa
     PreStop,
 )
 from .base import Event  # noqa
-from .client import Client, Connect, Disconnect, Receive  # noqa
+from .connection import Connect, Connection, Disconnect, Receive  # noqa
 from .server import ListenStart, ListenStop, Server, Suspend  # noqa

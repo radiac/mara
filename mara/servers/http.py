@@ -11,10 +11,10 @@ from typing import TYPE_CHECKING
 
 from aiohttp import web
 
-from ..clients.http import WebSocketClient
 from ..constants import DEFAULT_HOST, DEFAULT_PORT
 from ..status import Status
 from .base import AbstractAsyncioServer, AbstractServer
+from .connections.http import WebSocketConnection
 
 if TYPE_CHECKING:
     from ..app import App
@@ -27,7 +27,7 @@ class WebSocketServer(AbstractServer):
     To create a websocket server, call HttpServer.create_websocket(..)
     """
 
-    client_class = WebSocketClient
+    connection_class = WebSocketConnection
 
     def __init__(self, http_server: HttpServer):
         self.http_server = http_server
@@ -39,13 +39,12 @@ class WebSocketServer(AbstractServer):
             await sleep(0.1)
 
     async def handle_connect(self, request):
-        client: WebSocketClient = self.client_class(server=self)
-        await client.prepare(request)
-        self.clients.append(client)
-        await self.connected(client)
+        connection: WebSocketConnection = self.connection_class(server=self)
+        await connection.prepare(request)
+        await self.connected(connection)
 
         # Keep the connection open
-        while client.connected:
+        while connection.connected:
             await sleep(0.1)
 
 

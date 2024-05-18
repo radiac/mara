@@ -3,15 +3,13 @@ from __future__ import annotations
 import asyncio
 from typing import TYPE_CHECKING, Protocol
 
-from .base import AbstractClient
-
+from .base import AbstractConnection
 
 if TYPE_CHECKING:
     from ..servers import AbstractServer
 
 
-class ClientCanStream(Protocol):
-
+class ConnectionCanStream(Protocol):
     reader: asyncio.StreamReader
     writer: asyncio.StreamWriter
 
@@ -20,13 +18,12 @@ class ClientCanStream(Protocol):
         server: AbstractServer,
         reader: asyncio.StreamReader,
         writer: asyncio.StreamWriter,
-    ):
-        ...
+    ): ...
 
 
-class SocketMixin(AbstractClient):
+class SocketMixin(AbstractConnection):
     """
-    Mixin for any client class which uses byte sockets
+    Mixin for any connection class which uses byte sockets
     """
 
     reader: asyncio.StreamReader
@@ -67,7 +64,7 @@ class SocketMixin(AbstractClient):
         await super().close()
 
 
-class SocketClient(SocketMixin, AbstractClient[bytes]):
+class SocketConnection(SocketMixin, AbstractConnection[bytes]):
     """
     Read and write bytes
     """
@@ -79,7 +76,7 @@ class SocketClient(SocketMixin, AbstractClient[bytes]):
         return data
 
 
-class TextClient(SocketMixin, AbstractClient[str]):
+class TextConnection(SocketMixin, AbstractConnection[str]):
     """
     Read and write unicode over an underlying byte socket
     """

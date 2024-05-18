@@ -22,7 +22,7 @@ A minimal Mara service looks something like this::
 
     @app.on(events.Receive)
     async def echo(event: events.Receive):
-        event.client.write(event.data)
+        event.connection.write(event.data)
 
     app.run()
 
@@ -57,13 +57,14 @@ Lets look at the code in more detail:
     called with the current event object as the only argument.
 
     The event object contains all the relevant information about that event - in
-    this case the ``event.client`` and ``event.data``.
+    this case the ``event.connection`` and ``event.data``.
 
-#.  We write the received data back to the client with ``event.client.write(...)``.
+#.  We write the received data back to the connection with
+    ``event.connection.write(...)``.
 
-    The ``event.client`` attribute is an instance of ``SocketClient`` - our end of a
-    specific connection. This provides the ``write()`` method to send data, and we just
-    send back the raw data we received.
+    The ``event.connection`` attribute is an instance of ``SocketConnection`` - our end
+    of a specific connection. This provides the ``write()`` method to send data, and we
+    just send back the raw data we received.
 
 #.  Lastly we call the ``app.run()`` method.
 

@@ -1,10 +1,10 @@
 from aiohttp import WSMsgType
 from aiohttp.web import Request, WebSocketResponse
 
-from .base import AbstractClient
+from .base import AbstractConnection
 
 
-class WebSocketClient(AbstractClient[str]):
+class WebSocketConnection(AbstractConnection[str]):
     request: Request
     ws: WebSocketResponse
 

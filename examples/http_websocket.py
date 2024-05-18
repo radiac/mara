@@ -19,13 +19,15 @@ def home(request):
 
 @ws.on(events.Connect)
 async def ws_connect(event: events.Connect):
-    await event.client.write("Hello")
+    event.connection.write("Hello")
 
 
 @ws.on(events.Receive)
 async def ws_receive(event):
+    print("poopy", ws.connections)
     data = event.data
-    event.client.write(data)
+    for conn in ws.connections:
+        conn.write(data)
 
 
 def get_html():

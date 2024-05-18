@@ -10,7 +10,7 @@ from ..status import Status
 
 if TYPE_CHECKING:
     from ..app import App
-    from ..clients import AbstractClient
+    from .connections import AbstractConnection
 
 logger = logging.getLogger("mara.server")
 
@@ -21,12 +21,12 @@ DeferredEventType = tuple[
 
 class AbstractServer:
     app: App | None = None
-    clients: list[AbstractClient]
+    connections: list[AbstractConnection]
     _status: Status = Status.IDLE
     _events: list[DeferredEventType]
 
     def __init__(self):
-        self.clients = []
+        self.connections = []
         self._events: list[DeferredEventType] = []
 
     def __str__(self):
@@ -75,19 +75,19 @@ class AbstractServer:
         """
         pass
 
-    async def connected(self, client: AbstractClient):
+    async def connected(self, connection: AbstractConnection):
         """
-        Register a new client connection and start the client lifecycle
+        Register a new client connection and start the lifecycle
         """
-        logger.info(f"[{self}] Connection from {client}")
-        self.clients.append(client)
-        client.run()
+        logger.info(f"[{self}] Connection from {connection}")
+        self.connections.append(connection)
+        connection.run()
 
-    async def disconnected(self, client: AbstractClient):
+    async def disconnected(self, connection: AbstractConnection):
         """
-        Unregister a client who has disconnected
+        Unregister a connection that has disconnected
         """
-        self.clients.remove(client)
+        self.connections.remove(connection)
 
     def stop(self):
         """

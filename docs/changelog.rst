@@ -11,8 +11,8 @@ are available by installing the development branch from github (see
 Changelog
 =========
 
-2.1.0, TBC
-------------
+2.1.0, 2024-05-18
+-----------------
 
 Features:
 

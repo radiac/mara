@@ -6,7 +6,7 @@ First, install mara with::
 
     pip install mara
 
-See :doc:`installation` for more options and details.
+See :doc:`install` for more options and details.
 
 
 A minimal service

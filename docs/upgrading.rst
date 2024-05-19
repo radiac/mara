@@ -2,7 +2,7 @@
 Upgrading
 =========
 
-For an overview of what has changed between versions, see the :ref:`changelog`.
+For an overview of what has changed between versions, see the :doc:`changelog`.
 
 
 Instructions

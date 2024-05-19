@@ -11,6 +11,15 @@ are available by installing the development branch from github (see
 Changelog
 =========
 
+2.1.1, 2024-05-19
+-----------------
+
+Changes:
+
+* Moved telnetlib3 and aiohttp from optional extras to required dependencies to match
+  documentation
+
+
 2.1.0, 2024-05-18
 -----------------
 

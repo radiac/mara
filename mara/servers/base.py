@@ -8,8 +8,9 @@ from ..app import event_manager
 from ..events import Event, ListenStart, ListenStop
 from ..status import Status
 
+
 if TYPE_CHECKING:
-    from ..app import App
+    from ..app import Mara
     from .connections import AbstractConnection
 
 logger = logging.getLogger("mara.server")
@@ -20,7 +21,7 @@ DeferredEventType = tuple[
 
 
 class AbstractServer:
-    app: App | None = None
+    app: Mara | None = None
     connections: list[AbstractConnection]
     _status: Status = Status.IDLE
     _events: list[DeferredEventType]
@@ -32,7 +33,7 @@ class AbstractServer:
     def __str__(self):
         return self.__class__.__name__
 
-    async def run(self, app: App):
+    async def run(self, app: Mara):
         """
         Create the server
         """
@@ -77,7 +78,7 @@ class AbstractServer:
 
     async def connected(self, connection: AbstractConnection):
         """
-        Register a new client connection and start the lifecycle
+        Register a new connection and start the lifecycle
         """
         logger.info(f"[{self}] Connection from {connection}")
         self.connections.append(connection)

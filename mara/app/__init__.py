@@ -1,1 +1,1 @@
-from .app import App  # noqa
+from .app import App, Mara  # noqa

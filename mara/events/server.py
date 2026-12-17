@@ -1,6 +1,7 @@
 """
 Server events
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -17,6 +18,7 @@ if TYPE_CHECKING:
 
 class Server(Event):
     "Server event"
+
     server: AbstractServer
 
     def __init__(self, server: AbstractServer):

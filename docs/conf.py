@@ -15,24 +15,30 @@
 # sys.path.insert(0, os.path.abspath('.'))
 
 import os
+import re
 import sys
-
-import sphinx_radiac_theme  # noqa
+from pathlib import Path
 
 
 # Make sure sphinx can find the source
 sys.path.insert(0, os.path.abspath("../"))
 sys.path.insert(0, os.path.abspath("../examples/"))
 
-from setup import find_version  # noqa
+
+def find_version(*paths):
+    content = Path(*paths).read_text()
+    match = re.search(r"^__version__\s*=\s*['\"]([^'\"]*)['\"]", content, re.M)
+    if match:
+        return match.group(1)
+    raise RuntimeError("Unable to find version string.")
 
 
 # -- Project information -----------------------------------------------------
 
 project = "mara"
-copyright = "2022, Richard Terry"
+copyright = "2026, Richard Terry"
 author = "Richard Terry"
-release = find_version("..", "mara", "__init__.py")
+release = find_version(Path(__file__).parent.parent, "mara", "__init__.py")
 
 
 # -- General configuration ---------------------------------------------------
@@ -42,9 +48,8 @@ release = find_version("..", "mara", "__init__.py")
 # ones.
 extensions = [
     "sphinx.ext.napoleon",
-    "sphinx_radiac_theme",
     "sphinx.ext.autodoc",
-    "sphinx_gitref",
+    "furo_radiac",
 ]
 
 # Add any paths that contain templates here, relative to this directory.
@@ -58,30 +63,9 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
 # -- Options for HTML output -------------------------------------------------
 
-# The theme to use for HTML and HTML Help pages.  See the documentation for
-# a list of builtin themes.
-#
-html_theme = "sphinx_radiac_theme"
+html_theme = "furo_radiac"
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static"]
-
-html_theme_options = {
-    "analytics_id": "G-NH3KEN9NBN",
-    "logo_only": False,
-    "display_version": True,
-    # Toc options
-    "collapse_navigation": True,
-    "sticky_navigation": True,
-    "navigation_depth": 4,
-    "includehidden": True,
-    "titles_only": False,
-    # radiac.net theme
-    "radiac_project_slug": "mara",
-    "radiac_project_name": "mara",
-    "radiac_subsite_links": [
-        # (url, label),
-    ],
-}

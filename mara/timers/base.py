@@ -7,14 +7,14 @@ from typing import TYPE_CHECKING, Awaitable, Callable
 
 
 if TYPE_CHECKING:
-    from .. import App
+    from .. import Mara
 
 
 logger = logging.getLogger("mara.timer")
 
 
 class AbstractTimer:
-    app: App
+    app: Mara
     callback: Callable[[AbstractTimer], Awaitable[None]] | None = None
     running: bool = False
 
@@ -30,7 +30,7 @@ class AbstractTimer:
         self.callback = callback
         return callback
 
-    async def run(self, app: App):
+    async def run(self, app: Mara):
         self.app = app
 
         logger.debug(f"Timer {self} starting")

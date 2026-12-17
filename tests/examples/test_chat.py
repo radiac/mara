@@ -1,4 +1,5 @@
 import pytest
+
 from examples.chat_socket import app as chat_app
 
 

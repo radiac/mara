@@ -9,6 +9,7 @@ from ..constants import DEFAULT_HOST, DEFAULT_PORT
 from .base import AbstractAsyncioServer
 from .connections.socket import SocketConnection, SocketMixin, TextConnection
 
+
 logger = logging.getLogger("mara.server")
 
 
@@ -45,7 +46,7 @@ class AbstractSocketServer(AbstractAsyncioServer):
         super().__init__()
 
     def __str__(self):
-        return f"{'SSL 'if self._ssl_context else ''}Socket {self.host}:{self.port}"
+        return f"{'SSL ' if self._ssl_context else ''}Socket {self.host}:{self.port}"
 
     async def create(self):
         await super().create()

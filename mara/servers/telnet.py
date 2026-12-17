@@ -10,6 +10,7 @@ from ..constants import DEFAULT_HOST, DEFAULT_PORT
 from .base import AbstractAsyncioServer
 from .connections.telnet import TelnetConnection
 
+
 try:
     import telnetlib3
 except ImportError:

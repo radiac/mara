@@ -6,6 +6,7 @@ from telnetlib3 import TelnetReader, TelnetWriter
 
 from .base import AbstractConnection
 
+
 if TYPE_CHECKING:
     from ..servers.telnet import TelnetServer
 

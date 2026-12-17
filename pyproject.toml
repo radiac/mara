@@ -1,0 +1,93 @@
+[project]
+name = "mara"
+description = "A framework for network services"
+dynamic = ["version"]
+authors = [
+    { name="Richard Terry", email="code@radiac.net" },
+]
+readme = "README.md"
+license = "BSD-3-Clause"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Topic :: Internet",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+]
+keywords = ["socket", "telnet", "http", "websocket"]
+requires-python = ">=3.10"
+dependencies = [
+    "telnetlib3",
+    "aiohttp",
+]
+
+[dependency-groups]
+dev = [
+    "coverage",
+    "mypy",
+    "pre-commit",
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+    "ruff",
+]
+docs = [
+    "sphinx",
+    "furo-radiac @ git+https://github.com/radiac/furo-radiac.git",
+]
+
+[project.urls]
+"Homepage" = "https://radiac.net/projects/mara/"
+"Documentation" = "https://python-mara.readthedocs.io/"
+"Source" = "https://github.com/radiac/mara"
+"Bug Tracker" = "https://github.com/radiac/mara/issues"
+
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["mara*"]
+exclude = ["docs*", "tests*", "examples*", "dist*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "mara.__version__"}
+
+[tool.pytest.ini_options]
+addopts = "--cov=mara --cov-report=term --cov-report=html"
+pythonpath = ["."]
+asyncio_mode = "auto"
+
+[tool.coverage.run]
+source = ["mara"]
+parallel = true
+
+[tool.mypy]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 88
+exclude = [
+    ".tox",
+    ".git",
+    "docs",
+    "node_modules",
+    "dist",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = [
+    "E501",  # line length
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mara"]
+lines-after-imports = 2

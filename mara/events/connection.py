@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from .base import Event
 
+
 __all__ = ["Connection", "Connect", "Receive", "Disconnect"]
 
 

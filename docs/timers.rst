@@ -11,7 +11,7 @@ Mara has built-in support for timers - for example::
         ...
 
 
-A timer is an instance of an :gitref:`mara/timers/base.py::AbstractTimer` subclass, and
+A timer is an instance of an ``mara.timers.base.AbstractTimer`` subclass, and
 should be attached to the app and a corresponding asynchronous callback function.
 
 Timers run independently of each other within the asyncio loop, so order is not

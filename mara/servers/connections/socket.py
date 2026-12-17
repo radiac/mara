@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from .base import AbstractConnection
 
+
 if TYPE_CHECKING:
     from ..servers import AbstractServer
 

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-import aiohttp
-from aiohttp import WSMsgType, web
-from aiohttp.web import Response, WebSocketResponse
-from mara import App, events
+from aiohttp.web import Response
+
+from mara import Mara, events
 from mara.servers.http import HttpServer
 
-app = App()
+
+app = Mara()
 http = HttpServer(host="0", port=8000)
 app.add_server(http)
 ws = http.create_websocket("/ws/")

@@ -2,11 +2,12 @@
 A basic chat server
 """
 
-from mara import App, events
+from mara import Mara, events
 from mara.servers.socket import TextServer
 from mara.timers import PeriodicTimer
 
-app = App()
+
+app = Mara()
 server = TextServer(host="0", port=9000)
 app.add_server(server)
 

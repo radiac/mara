@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import warnings
 from typing import TYPE_CHECKING, Any, Coroutine, List
 
 from ..events import Event, PostStart, PostStop, PreStart, PreStop
 from ..status import Status
 from . import event_manager
 from .logging import configure as configure_logging
+
 
 if TYPE_CHECKING:
     from ..servers import AbstractServer
@@ -17,7 +19,7 @@ configure_logging()
 logger = logging.getLogger("mara.app")
 
 
-class App:
+class Mara:
     """
     Orchestrate servers and tasks
     """
@@ -161,7 +163,6 @@ class App:
         Bind a handler callback to the specified event class, and to its subclasses
 
         Arguments:
-
             event_class (Type[Event]): The Event class to listen for
             handler (Awaitable | None): The handler, if not being decorated
             **filters: Key value pairs to match against inbound events
@@ -176,7 +177,7 @@ class App:
             async def callback(event):
                 ...
 
-        and can filter based on event attributes
+        and can filter based on event attributes::
 
             @app.on(ServerEvent, server=telnet)
             async def callback(event):
@@ -211,3 +212,19 @@ class App:
 
             logger.debug("Requesting loop stop")
             self.loop.stop()
+
+
+class App(Mara):
+    """
+    Deprecated alias for :class:`Mara`
+
+    Will be removed in version 2.3
+    """
+
+    def __init__(self, *args, **kwargs):
+        warnings.warn(
+            "mara.App has been renamed to mara.Mara and will be removed in version 2.3",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        super().__init__(*args, **kwargs)

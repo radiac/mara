@@ -16,8 +16,9 @@ from ..status import Status
 from .base import AbstractAsyncioServer, AbstractServer
 from .connections.http import WebSocketConnection
 
+
 if TYPE_CHECKING:
-    from ..app import App
+    from ..app import Mara
 
 
 class WebSocketServer(AbstractServer):
@@ -82,7 +83,7 @@ class HttpServer(AbstractAsyncioServer):
     def __str__(self):
         return f"HTTP {self.host}:{self.port}"
 
-    async def run(self, app: App):
+    async def run(self, app: Mara):
         for ws in self.websockets:
             app.add_server(ws)
         await super().run(app)

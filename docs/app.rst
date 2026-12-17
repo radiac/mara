@@ -1,16 +1,16 @@
-=============
-The App class
-=============
+==============
+The Mara class
+==============
 
-The main ``App`` class manages the asyncio loop, the servers and events.
+The main ``Mara`` class manages the asyncio loop, the servers and events.
 
 It can be imported using::
 
-    from mara import App
+    from mara import Mara
 
 
 API reference
 =============
 
-.. autoclass:: mara.app.app.App
+.. autoclass:: mara.app.app.Mara
 	:members:

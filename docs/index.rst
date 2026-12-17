@@ -25,7 +25,6 @@ Contents
     servers
     events
     timers
-    upgrading
     changelog
     contributing
 

@@ -1,13 +1,14 @@
 """
 Mara events
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 
 if TYPE_CHECKING:
-    from ..app import App
+    from ..app import Mara
 
 
 class Event(object):
@@ -17,12 +18,12 @@ class Event(object):
     All events are derived from this class.
     """
 
-    app: App | None
+    app: Mara | None
 
     def __init__(self):
         self.stopped = False
 
-        # App will be added by event handler
+        # Mara will be added by event handler
         self.app = None
 
     def stop(self):

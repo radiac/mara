@@ -14,10 +14,10 @@ A minimal service
 
 A minimal Mara service looks something like this::
 
-    from mara import App, events
+    from mara import Mara, events
     from mara.servers.socket import SocketServer
 
-    app = App()
+    app = Mara()
     app.add_server(SocketServer(host="127.0.0.1", port=9000))
 
     @app.on(events.Receive)
@@ -37,7 +37,7 @@ you - you have built a simple echo server.
 
 Lets look at the code in more detail:
 
-#.  First we import ``App`` and create an instance of it.
+#.  First we import ``Mara`` and create an instance of it.
 
     This ``app`` will be at the core of everything we do with Mara; it
     manages settings, servers, and handles events.

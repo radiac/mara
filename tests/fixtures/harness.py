@@ -1,6 +1,7 @@
 """
 Test harness to run mara in a separate thread to tests
 """
+
 from __future__ import annotations
 
 import logging
@@ -9,16 +10,18 @@ import time
 from typing import TYPE_CHECKING
 
 import pytest
+
 from mara.app.app import Status
 from mara.servers.socket import AbstractSocketServer
 
 from .constants import TEST_HOST, TEST_PORT
 
+
 logger = logging.getLogger("tests.fixtures.harness")
 
 
 if TYPE_CHECKING:
-    from mara import App
+    from mara import Mara
 
 # Debug everything that we do
 DEBUG = False
@@ -50,12 +53,12 @@ class AppHarness:
     """
 
     name: str
-    app: App
+    app: Mara
 
     def __init__(self, name: str):
         self.name = name
 
-    def run(self, app: App):
+    def run(self, app: Mara):
         self.app = app
 
         # Give service a thread
@@ -68,7 +71,7 @@ class AppHarness:
             target=self._run_app,
         )
         self.thread.daemon = True  # Kill with main process
-        logger.debug("App thread starting")
+        logger.debug("Mara thread starting")
         self.thread.start()
 
         # Wait for service to start or fail
@@ -79,29 +82,29 @@ class AppHarness:
 
         # Catch failure
         if not running:
-            logger.debug("App failed to start in time, killing thread")
+            logger.debug("Mara failed to start in time, killing thread")
             self.thread.join()
             raise RuntimeError("Thread %s failed" % self.thread.name)
 
         if self._exception:
             logger.debug(
-                f"App failed to start with exception {self._exception}, killing thread"
+                f"Mara failed to start with exception {self._exception}, killing thread"
             )
             self.thread.join()
             raise RuntimeError("Thread %s failed" % self.thread.name)
 
-        logger.debug("App thread is running")
+        logger.debug("Mara thread is running")
 
     def _run_app(self):
         """
         Run the app. Call this as a thread target.
         """
-        logger.debug("App running")
+        logger.debug("Mara running")
         try:
             self.app.run()
         except Exception as e:
             self._exception = e
-            logger.debug(f"App error: {e}")
+            logger.debug(f"Mara error: {e}")
             raise
 
     def stop(self):
@@ -110,18 +113,18 @@ class AppHarness:
         """
         if not self.app.loop:
             raise ValueError("Loop does not exist")
-        logger.debug("App stopping")
+        logger.debug("Mara stopping")
         self.app.loop.call_soon_threadsafe(self.app.stop)
-        logger.debug("App stopped, killing thread")
+        logger.debug("Mara stopped, killing thread")
         self.thread.join()
-        logger.debug("App thread destroyed")
+        logger.debug("Mara thread destroyed")
 
 
 @pytest.fixture
 def app_harness(request: pytest.FixtureRequest):
     harness = AppHarness(name=request.node.name)
 
-    def create_harness(app: App):
+    def create_harness(app: Mara):
         for i, server in enumerate(app.servers):
             if isinstance(server, AbstractSocketServer):
                 server.host = TEST_HOST

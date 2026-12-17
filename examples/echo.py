@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from mara import App, events
+from mara import Mara, events
 from mara.servers.socket import SocketServer
 
-app = App()
+
+app = Mara()
 app.add_server(SocketServer(host="0", port=9000))
 
 

@@ -16,8 +16,9 @@ Connect to the TLS server with::
 
 from pathlib import Path
 
-from mara import App
+from mara import Mara
 from mara.servers.socket import TextServer
+
 
 ssl_cert = Path("ssl.crt")
 ssl_key = Path("ssl.key")
@@ -26,7 +27,7 @@ if not ssl_cert.exists() or not ssl_key.exists():
     raise FileNotFoundError("SSL cert and key not found - see instructions in comments")
 
 
-app = App()
+app = Mara()
 server = TextServer(host="0", port=9000)
 server_ssl = TextServer(host="0", port=9001, ssl_cert=ssl_cert, ssl_key=ssl_key)
 app.add_server(server)

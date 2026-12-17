@@ -11,13 +11,44 @@ are available by installing the development branch from github (see
 Changelog
 =========
 
+2.2.0
+-----
+
+Changes:
+
+* Renamed ``mara.App`` to ``mara.Mara``.
+* Using ``mara.App`` now raises a ``DeprecationWarning`` when instantiated,
+  and will be removed in version 2.3.
+
+Internal:
+
+* Updated project structure, packaging, linting
+
+
+.. _upgrade_2-1-1:
+
+Upgrading from 2.1.1
+~~~~~~~~~~~~~~~~~~~~
+
+``mara.App`` has been renamed to ``mara.Mara``. Update your imports and instances::
+
+    from mara import Mara
+
+    app = Mara()
+
+``mara.App`` still works, but raises a ``DeprecationWarning`` when instantiated, and
+will be removed in version 2.3.
+
+
+
+
 2.1.1, 2024-05-19
 -----------------
 
 Changes:
 
-* Moved telnetlib3 and aiohttp from optional extras to required dependencies to match
-  documentation
+* Moved ``telnetlib3`` and ``aiohttp`` from optional extras to required dependencies to
+  match documentation
 
 
 2.1.0, 2024-05-18
@@ -57,15 +88,20 @@ Known issues:
 * Angel is not implemented yet
 
 
+.. _upgrade_0-6-3:
+
+Upgrading from 0.6.3
+~~~~~~~~~~~~~~~~~~~~
+
 Mara 0.6.3 was the last release of version 1 of Mara. Although Version 2 has a similar
 API, it is a complete rewrite and most user code will need to be updated and refactored.
 
 The key differences are:
 
-* ``mara.Service`` is now ``mara.App``, and now uses asyncio.
+* ``mara.Service`` is now ``mara.Mara``, and now uses asyncio.
 * Servers must be defined and added using ``add_server``
 * Event handlers need to be ``async``. Handler classes have been removed. To capture
-  user data a handler must ``await event.client.read()`` instead of calling ``yield``.
+  user data a handler must ``await event.connection.read()`` instead of calling ``yield``.
 * Timers are now defined as instances.
 * All contrib modules have been removed in version 2. These will be brought back as a
   separate package.

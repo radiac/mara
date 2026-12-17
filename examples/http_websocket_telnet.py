@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from aiohttp.web import Response
-from mara import App, events
+
+from mara import Mara, events
 from mara.servers.http import HttpServer
 from mara.servers.telnet import TelnetServer
 
-app = App()
+
+app = Mara()
 http = HttpServer(host="0", port=8000)
 telnet = TelnetServer(host="0", port=9000)
 app.add_server(http)

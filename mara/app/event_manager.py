@@ -7,13 +7,14 @@ from typing import TYPE_CHECKING, Any
 
 from ..events import Event
 
+
 # Type aliases
 HandlerType = Callable[[Event], Awaitable[None]]
 FilterType = dict[str, Any]
 EventsType = dict[type[Event], list[tuple[HandlerType, FilterType]]]
 
 if TYPE_CHECKING:
-    from .app import App
+    from .app import Mara
 
 
 logger = logging.getLogger("mara.event")
@@ -23,12 +24,13 @@ class EventManager:
     """
     Internal event manager
 
-    Most apps will have one EventManager, created and managed by the App. In normal use
-    use the ``App.listen()`` and ``App.trigger()`` methods instead of calling this
-    directly.
+    Most apps will have one EventManager, created and managed by the Mara instance.
+
+    In normal use use the ``Mara.listen()`` and ``Mara.trigger()`` methods instead of
+    calling this directly.
     """
 
-    app: App
+    app: Mara
 
     # Registered events
     events: EventsType
@@ -36,7 +38,7 @@ class EventManager:
     # Defined event classes
     _known_events: dict[type[Event], None]
 
-    def __init__(self, app: App):
+    def __init__(self, app: Mara):
         # Initialise events
         self.app = app
         self.events: EventsType = defaultdict(list)

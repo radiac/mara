@@ -5,8 +5,11 @@ Requires additional libraries::
 
     pip install telnetlib3
 """
+
 from chat_socket import app, server
+
 from mara.servers.telnet import TelnetServer
+
 
 app.remove_server(server)
 app.add_server(TelnetServer(host="0", port=9000))

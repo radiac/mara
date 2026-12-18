@@ -9,7 +9,11 @@ from __future__ import annotations
 from asyncio import sleep
 from typing import TYPE_CHECKING
 
-from aiohttp import web
+
+try:
+    from aiohttp import web
+except ImportError:
+    raise ImportError("aiohttp not found - pip install mara[http]") from None
 
 from ..constants import DEFAULT_HOST, DEFAULT_PORT
 from ..status import Status

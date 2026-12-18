@@ -13,6 +13,7 @@ import pytest
 
 from mara.app.app import Status
 from mara.servers.socket import AbstractSocketServer
+from mara.servers.ssh import SSHServer
 
 from .constants import TEST_HOST, TEST_PORT
 
@@ -126,7 +127,7 @@ def app_harness(request: pytest.FixtureRequest):
 
     def create_harness(app: Mara):
         for i, server in enumerate(app.servers):
-            if isinstance(server, AbstractSocketServer):
+            if isinstance(server, (AbstractSocketServer, SSHServer)):
                 server.host = TEST_HOST
                 server.port = TEST_PORT + i
         harness.run(app)

@@ -56,7 +56,11 @@ class SocketMixin(AbstractConnection):
     async def close(self):
         # Close the streams
         self.writer.close()
-        await self.writer.wait_closed()
+        try:
+            await self.writer.wait_closed()
+        except OSError:
+            # The client has already gone
+            pass
 
         # Terminate the listener loop
         # TODO

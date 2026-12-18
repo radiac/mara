@@ -7,3 +7,6 @@ mara.egg-info
 htmlcov
 docs/_*
 examples/ssl.*
+examples/ssh_host_key*
+build/
+dist/

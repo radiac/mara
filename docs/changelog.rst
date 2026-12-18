@@ -14,15 +14,20 @@ Changelog
 2.2.0
 -----
 
+Features:
+
+* Added ``SSHServer`` to accept connections over SSH, using ``asyncssh``
+
 Changes:
 
 * Renamed ``mara.App`` to ``mara.Mara``.
 * Using ``mara.App`` now raises a ``DeprecationWarning`` when instantiated,
   and will be removed in version 2.3.
+* ``telnetlib3`` and ``aiohttp`` are back to optional dependencies
 
 Internal:
 
-* Updated project structure, packaging, linting
+* Updated project structure, packaging, linting, docs
 
 
 .. _upgrade_2-1-1:
@@ -30,16 +35,19 @@ Internal:
 Upgrading from 2.1.1
 ~~~~~~~~~~~~~~~~~~~~
 
-``mara.App`` has been renamed to ``mara.Mara``. Update your imports and instances::
+1.  ``mara.App`` has been renamed to ``mara.Mara``. Update your imports and instances::
 
-    from mara import Mara
+        from mara import Mara
 
-    app = Mara()
+        app = Mara()
 
-``mara.App`` still works, but raises a ``DeprecationWarning`` when instantiated, and
-will be removed in version 2.3.
+    ``mara.App`` still works, but raises a ``DeprecationWarning`` when instantiated, and
+    will be removed in version 2.3.
 
-
+2.  This reverts the dependency change in 2.1.1 - ``telnetlib3`` and ``aiohttp`` are
+    again not installed by default. If you use the telnet or HTTP servers, install the
+    matching extra - for example ``pip install mara[telnet,http]``, or
+    ``uv add mara[all]``.
 
 
 2.1.1, 2024-05-19

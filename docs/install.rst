@@ -13,6 +13,18 @@ Install to your Python environment with:
 
     pip install mara
 
+This installs the core of Mara and the socket servers, with no other dependencies. The
+telnet, HTTP and SSH servers each need a library, which you can install as an extra:
+
+.. code-block:: bash
+
+    pip install mara[telnet]    # TelnetServer, using telnetlib3
+    pip install mara[http]      # HttpServer and websockets, using aiohttp
+    pip install mara[ssh]       # SSHServer, using asyncssh
+
+Combine them with ``pip install mara[telnet,ssh]``, or use ``pip install mara[all]``
+for everything.
+
 If you are planning to contribute to Mara, see :doc:`contributing` for more details.
 
 

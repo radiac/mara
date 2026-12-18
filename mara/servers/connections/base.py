@@ -57,7 +57,20 @@ class AbstractConnection(Generic[ContentType]):
         raise NotImplementedError()
 
     async def close(self):
+        """
+        Close the connection and unregister it from the server
+
+        Subclasses should call this after they close their transport.
+        It is called automatically when the client disconnects.
+
+        It is safe to call more than once.
+        """
         logger.info(f"Connection {self} closed")
+
+        # Stop the write loop to avoid hanging
+        if hasattr(self, "write_task"):
+            self.write_task.cancel()
+
         await self.server.disconnected(self)
 
     def run(self):
@@ -82,6 +95,9 @@ class AbstractConnection(Generic[ContentType]):
 
         logger.info(f"Connection {self} disconnected")
         await app.events.trigger(Disconnect(self))
+
+        # Handlers have seen the disconnect, now release the connection
+        await self.close()
 
     async def _write_loop(self):
         while self.connected:

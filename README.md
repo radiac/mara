@@ -1,7 +1,7 @@
 # Mara - Python network service framework
 
 An asynchronous event-based python framework designed for building TCP/IP services - run
-multiple socket, telnet, HTTP and websocket servers from a single async process.
+multiple socket, telnet, SSH, HTTP and websocket servers from a single async process.
 
 [![PyPI](https://img.shields.io/pypi/v/mara.svg)](https://pypi.org/project/mara/)
 [![Documentation Status](https://readthedocs.org/projects/python-mara/badge/?version=latest)](https://python-mara.readthedocs.io/en/latest/?badge=latest)
@@ -15,7 +15,7 @@ multiple socket, telnet, HTTP and websocket servers from a single async process.
 ## Features
 
 * Asynchronous event-based framework
-* Supports multiple servers - text, telnet, HTTP and websockets included
+* Supports multiple servers - text, telnet, SSH, HTTP and websockets included
 
 Requires Python 3.10 or later, see installation.
 
@@ -29,6 +29,9 @@ Note: The last release to support Python 2 and 3.9 was version 0.6.3.
 
 Install Mara with `pip install mara`, then write your service using
 [event handlers](https://python-mara.readthedocs.io/en/latest/events.html).
+
+The telnet, HTTP and SSH servers need extra libraries, so install the ones you use:
+`pip install mara[telnet]`, `mara[http]`, `mara[ssh]` - or `mara[all]` for everything.
 
 A minimal Mara service looks something like this:
 
@@ -63,6 +66,7 @@ see how to start writing more complex services:
 
 * Chat over a raw text TCP socket, or one with TLS encryption
 * Chat over a telnet server
+* Chat over an SSH server
 * Chat over a websocket server
 * Two servers, one process: chat between a websocket and a telnet server
 

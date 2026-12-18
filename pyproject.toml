@@ -18,15 +18,19 @@ classifiers = [
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.10",
 ]
-keywords = ["socket", "telnet", "http", "websocket"]
+keywords = ["socket", "telnet", "ssh", "http", "websocket"]
 requires-python = ">=3.10"
-dependencies = [
-    "telnetlib3",
-    "aiohttp",
-]
+dependencies = []
+
+[project.optional-dependencies]
+telnet = ["telnetlib3"]
+http = ["aiohttp"]
+ssh = ["asyncssh"]
+all = ["mara[telnet,http,ssh]"]
 
 [dependency-groups]
 dev = [
+    "mara[all]",
     "coverage",
     "mypy",
     "pre-commit",
@@ -64,6 +68,11 @@ version = {attr = "mara.__version__"}
 addopts = "--cov=mara --cov-report=term --cov-report=html"
 pythonpath = ["."]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    # asyncssh imports DSA support from cryptography
+    "ignore::cryptography.utils.CryptographyDeprecationWarning",
+]
 
 [tool.coverage.run]
 source = ["mara"]

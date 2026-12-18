@@ -6,15 +6,15 @@ Wrapper around telnetlib3, https://pypi.org/project/telnetlib3/
 
 from __future__ import annotations
 
-from ..constants import DEFAULT_HOST, DEFAULT_PORT
-from .base import AbstractAsyncioServer
-from .connections.telnet import TelnetConnection
-
 
 try:
     import telnetlib3
 except ImportError:
-    raise ValueError("telnetlib3 not found - pip install mara[telnet]")
+    raise ImportError("telnetlib3 not found - pip install mara[telnet]") from None
+
+from ..constants import DEFAULT_HOST, DEFAULT_PORT
+from .base import AbstractAsyncioServer
+from .connections.telnet import TelnetConnection
 
 
 class TelnetServer(AbstractAsyncioServer):

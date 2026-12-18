@@ -3,7 +3,7 @@ An extension of the chat server that runs with telnet support
 
 Requires additional libraries::
 
-    pip install telnetlib3
+    pip install mara[telnet]
 """
 
 from chat_socket import app, server

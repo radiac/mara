@@ -10,9 +10,9 @@ build:
     python: "3.15"
   jobs:
     post_install:
-      # Install mara for autodoc
+      # Install mara with all its extras so autodoc can import every server
       - python -m pip install --upgrade pip
-      - python -m pip install .
+      - python -m pip install .[all]
       - python -m pip install --group docs
 
 sphinx:

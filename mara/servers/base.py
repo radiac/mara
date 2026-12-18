@@ -87,8 +87,11 @@ class AbstractServer:
     async def disconnected(self, connection: AbstractConnection):
         """
         Unregister a connection that has disconnected
+
+        Safe to call for a connection which has already been unregistered.
         """
-        self.connections.remove(connection)
+        if connection in self.connections:
+            self.connections.remove(connection)
 
     def stop(self):
         """

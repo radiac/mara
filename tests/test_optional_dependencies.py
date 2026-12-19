@@ -10,6 +10,7 @@ import pytest
         ("mara.servers.telnet", "telnetlib3", "telnet"),
         ("mara.servers.http", "aiohttp", "http"),
         ("mara.servers.ssh", "asyncssh", "ssh"),
+        ("mara.servers.asgi", "uvicorn", "asgi"),
     ],
 )
 def test_server__library_missing__error_names_extra(

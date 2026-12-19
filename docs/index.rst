@@ -22,7 +22,7 @@ Contents
     cookbook
     app
     logging
-    servers
+    servers/index
     events
     timers
     changelog

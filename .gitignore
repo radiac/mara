@@ -10,3 +10,6 @@ examples/ssl.*
 examples/ssh_host_key*
 build/
 dist/
+
+# uv lockfile - not committed
+uv.lock

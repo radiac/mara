@@ -17,9 +17,11 @@ Changelog
 Features:
 
 * Added ``SSHServer`` to accept connections over SSH, using ``asyncssh``
+* Added ``AsgiServer`` to serve ASGI applications
 
 Changes:
 
+* Supported Python versions now 3.11 to 3.15
 * Renamed ``mara.App`` to ``mara.Mara``.
 * Using ``mara.App`` now raises a ``DeprecationWarning`` when instantiated,
   and will be removed in version 2.3.

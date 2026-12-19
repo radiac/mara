@@ -16,23 +16,29 @@ classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
-keywords = ["socket", "telnet", "ssh", "http", "websocket"]
-requires-python = ">=3.10"
+keywords = ["socket", "telnet", "ssh", "http", "websocket", "asgi"]
+requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
 telnet = ["telnetlib3"]
 http = ["aiohttp"]
 ssh = ["asyncssh"]
-all = ["mara[telnet,http,ssh]"]
+asgi = ["uvicorn>=0.58"]
+all = ["mara[telnet,http,ssh,asgi]"]
 
 [dependency-groups]
 dev = [
     "mara[all]",
     "coverage",
     "mypy",
+    "nanodjango",
     "pre-commit",
     "pytest",
     "pytest-asyncio",
@@ -72,6 +78,8 @@ asyncio_default_fixture_loop_scope = "function"
 filterwarnings = [
     # asyncssh imports DSA support from cryptography
     "ignore::cryptography.utils.CryptographyDeprecationWarning",
+    # The nanodjango example has no collected static files
+    "ignore:No directory at.*static-collected:UserWarning",
 ]
 
 [tool.coverage.run]

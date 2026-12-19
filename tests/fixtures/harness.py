@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from mara.app.app import Status
+from mara.servers.asgi import AsgiServer
 from mara.servers.socket import AbstractSocketServer
 from mara.servers.ssh import SSHServer
 
@@ -127,7 +128,7 @@ def app_harness(request: pytest.FixtureRequest):
 
     def create_harness(app: Mara):
         for i, server in enumerate(app.servers):
-            if isinstance(server, (AbstractSocketServer, SSHServer)):
+            if isinstance(server, (AbstractSocketServer, SSHServer, AsgiServer)):
                 server.host = TEST_HOST
                 server.port = TEST_PORT + i
         harness.run(app)

@@ -1,55 +1,4 @@
-==============
-Server classes
-==============
-
-Each server has a corresponding connection, which is created automatically when a new
-connection is made.
-
-
-SocketServer
-============
-
-This is a low-level socket server which reads and writes bytes.
-
-.. autoclass:: mara.servers.socket.SocketServer
-	:members:
-	:show-inheritance:
-
-.. autoclass:: mara.servers.socket.SocketConnection
-	:members:
-	:show-inheritance:
-
-
-TextServer
-==========
-
-This wraps the ``SocketServer`` to read and write text ``str``.
-
-.. autoclass:: mara.servers.socket.TextServer
-	:members:
-	:show-inheritance:
-
-.. autoclass:: mara.servers.socket.TextConnection
-	:members:
-	:show-inheritance:
-
-
-TelnetServer
-============
-
-This wraps ``telnetlib3`` to provide a socket with telnet protocol support.
-
-Requires the ``telnet`` extra: ``pip install mara[telnet]``
-
-.. autoclass:: mara.servers.telnet.TelnetServer
-	:members:
-	:show-inheritance:
-
-.. autoclass:: mara.servers.telnet.TelnetConnection
-	:members:
-	:show-inheritance:
-
-
+=========
 SSHServer
 =========
 
@@ -57,6 +6,32 @@ This wraps ``asyncssh`` to accept connections over SSH, and reads and writes tex
 ``str``.
 
 Requires the ``ssh`` extra: ``pip install mara[ssh]``
+
+
+Example
+=======
+
+.. code-block:: python
+
+    from mara import Mara, events
+    from mara.servers.ssh import SSHServer
+
+    app = Mara()
+    app.add_server(SSHServer(host="0", port=2222, host_keys=["ssh_host_key"]))
+
+    @app.on(events.Connect)
+    async def greet(event: events.Connect):
+        event.connection.write(f"Hello {event.connection.username}")
+
+    @app.on(events.Receive)
+    async def reply(event: events.Receive):
+        event.connection.write(f"You said: {event.data}")
+
+For a full example see `examples/chat_ssh.py <https://raw.githubusercontent.com/radiac/mara/main/examples/chat_ssh.py>`__.
+
+
+Host keys
+=========
 
 You must provide at least one host key. SSH clients use it to recognise the server, so
 keep it between restarts. Generate one with:
@@ -69,6 +44,10 @@ keep it between restarts. Generate one with:
 
     Note that ed25519 keys are not post-quantum. Guidance on post-quantum cryptography
     is changing quickly, so revisit your key type for production deployments.
+
+
+Authentication
+==============
 
 There are three ways to handle authentication:
 
@@ -116,37 +95,14 @@ There are three ways to handle authentication:
 
 Specify ``auth`` or ``server_factory``, not both.
 
+
+API
+===
+
 .. autoclass:: mara.servers.ssh.SSHServer
 	:members:
 	:show-inheritance:
 
 .. autoclass:: mara.servers.ssh.SSHConnection
-	:members:
-	:show-inheritance:
-
-
-HttpServer
-==========
-
-This wraps ``aiohttp`` to serve HTTP requests
-
-Requires the ``http`` extra: ``pip install mara[http]``
-
-.. autoclass:: mara.servers.http.HttpServer
-	:members:
-	:show-inheritance:
-
-
-WebSocketServer
----------------
-
-Create a websocket server using ``HttpServer.create_websocket(..)``
-
-
-.. autoclass:: mara.servers.http.WebSocketServer
-	:members:
-	:show-inheritance:
-
-.. autoclass:: mara.servers.http.WebSocketConnection
 	:members:
 	:show-inheritance:

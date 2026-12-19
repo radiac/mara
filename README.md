@@ -17,7 +17,7 @@ multiple socket, telnet, SSH, HTTP and websocket servers from a single async pro
 * Asynchronous event-based framework
 * Supports multiple servers - text, telnet, SSH, HTTP and websockets included
 
-Requires Python 3.10 or later, see installation.
+Requires Python 3.11 or later, see installation.
 
 See the [Documentation](https://python-mara.readthedocs.io/en/latest/)
 for details of how Mara works.

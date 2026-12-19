@@ -5,7 +5,7 @@ Installation
 Installing Mara
 ===============
 
-Mara requires Python 3.10 or later.
+Mara requires Python 3.11 or later.
 
 Install to your Python environment with:
 
@@ -14,13 +14,14 @@ Install to your Python environment with:
     pip install mara
 
 This installs the core of Mara and the socket servers, with no other dependencies. The
-telnet, HTTP and SSH servers each need a library, which you can install as an extra:
+telnet, HTTP, SSH and ASGI servers each need a library, which you can install as an extra:
 
 .. code-block:: bash
 
     pip install mara[telnet]    # TelnetServer, using telnetlib3
     pip install mara[http]      # HttpServer and websockets, using aiohttp
     pip install mara[ssh]       # SSHServer, using asyncssh
+    pip install mara[asgi]      # AsgiServer, using uvicorn
 
 Combine them with ``pip install mara[telnet,ssh]``, or use ``pip install mara[all]``
 for everything.
@@ -44,7 +45,7 @@ You can then run the examples using ``python``:
 
     python echo.py
 
-All examples listen to 127.0.0.1 on port 9000.
+Each example lists how to connect to it in its docstring and on its page in :doc:`servers/index`.
 
 
 Deploying Mara

@@ -26,10 +26,15 @@ Changes:
 * Using ``mara.App`` now raises a ``DeprecationWarning`` when instantiated,
   and will be removed in version 2.3.
 * ``telnetlib3`` and ``aiohttp`` are back to optional dependencies
-
-Internal:
-
+* Mara now shuts down gracefully on ``SIGINT`` and ``SIGTERM``. See :doc:`app`.
 * Updated project structure, packaging, linting, docs
+
+Bugfixes:
+
+* Fixed server event handlers crashing
+* Fixed ``ListenStop`` not firing when a server stops
+* Fixed websocket connection issues
+* Fixed a server added in a ``PreStart`` handler being started twice
 
 
 .. _upgrade_2-1-1:

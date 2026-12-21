@@ -15,7 +15,7 @@ try:
 except ImportError:
     raise ImportError("aiohttp not found - pip install mara[http]") from None
 
-from ..constants import DEFAULT_HOST, DEFAULT_PORT
+from .. import constants
 from ..status import Status
 from .base import AbstractAsyncioServer, AbstractServer
 from .connections.http import WebSocketConnection
@@ -66,10 +66,13 @@ class HttpServer(AbstractAsyncioServer):
     #: websocket servers provided by this server
     websockets: list[WebSocketServer]
 
+    #: aiohttp web.Server which handles requests, set once the server is created
+    handler: web.Server
+
     def __init__(
         self,
-        host: str = DEFAULT_HOST,
-        port: int = DEFAULT_PORT,
+        host: str = constants.DEFAULT_HOST,
+        port: int = constants.DEFAULT_PORT,
         web_app: web.Application | None = None,
         **handler_kwargs,
     ):
@@ -99,11 +102,18 @@ class HttpServer(AbstractAsyncioServer):
         if loop is None:
             raise ValueError("Cannot start HttpServer without running loop")
 
+        self.handler = self.web_app.make_handler(**self.handler_kwargs)
         self.server = await loop.create_server(
-            protocol_factory=self.web_app.make_handler(**self.handler_kwargs),
+            protocol_factory=self.handler,
             host=self.host,
             port=self.port,
         )
+
+    async def shutdown(self):
+        # Close the HTTP connections
+        if hasattr(self, "handler") and self.app:
+            self.handler.pre_shutdown()
+            await self.handler.shutdown(timeout=constants.SHUTDOWN_TIMEOUT)
 
     def add_route(self, method: str, path: str, *, name=None, expect_handler=None):
         def decorator(handler):

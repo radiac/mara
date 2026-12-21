@@ -5,7 +5,7 @@ Installation
 Installing Mara
 ===============
 
-Mara requires Python 3.11 or later.
+Mara requires Python 3.11 or later. It is only tested on Linux.
 
 Install to your Python environment with:
 

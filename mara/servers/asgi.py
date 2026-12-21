@@ -99,11 +99,6 @@ class AsgiServer(AbstractServer):
         if hasattr(self, "server"):
             self.server.should_exit = True
 
-            # Mara.stop() stops the loop as soon as this returns, before uvicorn gets
-            # to run its own shutdown, so release the listening sockets now
-            for listener in self.server.servers:
-                listener.close()
-
     @property
     def status(self) -> Status:
         status = super().status

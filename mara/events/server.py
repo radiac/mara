@@ -22,6 +22,7 @@ class Server(Event):
     server: AbstractServer
 
     def __init__(self, server: AbstractServer):
+        super().__init__()
         self.server = server
 
     def __str__(self) -> str:

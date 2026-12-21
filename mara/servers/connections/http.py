@@ -17,15 +17,26 @@ class WebSocketConnection(AbstractConnection[str]):
         await self.ws.prepare(request)
 
     async def read(self) -> str:
+        if self.ws.closed:
+            self.connected = False
+            return ""
+
         msg = await self.ws.receive()
         if msg.type == WSMsgType.TEXT:
             return msg.data
-        elif msg.type == WSMsgType.ERROR:
+        elif msg.type in (
+            WSMsgType.ERROR,
+            WSMsgType.CLOSE,
+            WSMsgType.CLOSING,
+            WSMsgType.CLOSED,
+        ):
             self.connected = False
-            return ""
-        # if msg.type in (WSMsgType.CLOSE, WSMsgType.CLOSING, WSMsgType.CLOSED):
-        #    raise StopAsyncIteration
         return ""
 
     async def _write(self, data: str):
         await self.ws.send_str(data)
+
+    async def close(self):
+        if not self.ws.closed:
+            await self.ws.close()
+        await super().close()

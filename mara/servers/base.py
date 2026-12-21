@@ -26,6 +26,9 @@ class AbstractServer:
     _status: Status = Status.IDLE
     _events: list[DeferredEventType]
 
+    #: The task running this server, set by the app while it is running
+    task: asyncio.Task | None = None
+
     def __init__(self):
         self.connections = []
         self._events: list[DeferredEventType] = []
@@ -100,6 +103,14 @@ class AbstractServer:
         self._status = Status.STOPPING
         logger.info(f"Server closing: {self}")
 
+    async def shutdown(self):
+        """
+        Release anything which stops the server from finishing
+
+        Called once while the app is shutting down, after ``stop()``,
+        and after the connections have been closed.
+        """
+
     @property
     def status(self) -> Status:
         return self._status
@@ -134,8 +145,13 @@ class AbstractAsyncioServer(AbstractServer):
     server: asyncio.base_events.Server
 
     async def listen_loop(self):
-        async with self.server:
-            await self.server.serve_forever()
+        try:
+            async with self.server:
+                await self.server.serve_forever()
+        except asyncio.CancelledError:
+            # serve_forever raises this when the server is closed by stop()
+            if self._status != Status.STOPPING:
+                raise
 
     def stop(self):
         """

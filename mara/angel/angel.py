@@ -252,7 +252,8 @@ class Angel:
         Ask the child to shut down, and kill it if it takes too long
         """
         logger.info(f"Stopping {child}")
-        child.process.send_signal(signal.SIGTERM)
+        if child.process.returncode is None:
+            child.process.send_signal(signal.SIGTERM)
         try:
             return await asyncio.wait_for(
                 child.process.wait(), constants.SHUTDOWN_TIMEOUT * 4
@@ -336,7 +337,8 @@ class Angel:
         # If the new child did not start, kill it and the old child carries on
         if ready is None:
             logger.error(f"{new} did not start, carrying on with {old}")
-            new.process.kill()
+            if new.process.returncode is None:
+                new.process.kill()
             await new.process.wait()
             old.channel.send({"type": "abort"})
             return

@@ -211,11 +211,14 @@ class AbstractAsyncioServer(AbstractServer):
     server: asyncio.base_events.Server
 
     async def listen_loop(self):
+        # Not serve_forever(): from Python 3.15 that closes every client socket as
+        # soon as the server is closed, before the connections can close cleanly
         try:
             async with self.server:
-                await self.server.serve_forever()
+                await self.server.start_serving()
+                await self.server.wait_closed()
         except asyncio.CancelledError:
-            # serve_forever raises this when the server is closed by stop()
+            # The task is cancelled if the connections do not close in time
             if self._status != Status.STOPPING:
                 raise
 

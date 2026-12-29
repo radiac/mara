@@ -8,6 +8,7 @@ import signal
 import sys
 import threading
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, Any, Callable, Coroutine
 
 from .. import constants
@@ -166,6 +167,8 @@ class Mara:
         self._status = Status.STARTING
         self.loop = loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
+        executor = ThreadPoolExecutor()
+        loop.set_default_executor(executor)
         self._stop_event = asyncio.Event()
         self._force_shutdown = asyncio.Event()
         restore_signals = self._install_signal_handlers(loop)
@@ -174,14 +177,12 @@ class Mara:
             loop.run_until_complete(self._main())
         finally:
             loop.run_until_complete(loop.shutdown_asyncgens())
-            try:
-                loop.run_until_complete(
-                    asyncio.wait_for(
-                        loop.shutdown_default_executor(),
-                        timeout=constants.SHUTDOWN_TIMEOUT,
-                    )
-                )
-            except asyncio.TimeoutError:
+            # Python 3.11 cannot give up on loop.shutdown_default_executor() once it has
+            # started, so wait for the pool in a thread of its own
+            waiter = threading.Thread(target=executor.shutdown, daemon=True)
+            waiter.start()
+            waiter.join(constants.SHUTDOWN_TIMEOUT)
+            if waiter.is_alive():
                 logger.error("Thread pool did not shut down in time, giving up on it")
             restore_signals()
             asyncio.set_event_loop(None)

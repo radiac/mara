@@ -47,7 +47,7 @@ class WebSocketServer(AbstractServer):
         while self.http_server.status != Status.STOPPED:
             await sleep(0.1)
 
-    async def handle_connect(self, request):
+    async def handle_connect(self, request) -> web.WebSocketResponse:
         connection: WebSocketConnection = self.connection_class(server=self)
         await connection.prepare(request)
         await self.connected(connection)
@@ -55,6 +55,7 @@ class WebSocketServer(AbstractServer):
         # Keep the connection open
         while connection.connected:
             await sleep(0.1)
+        return connection.ws
 
 
 class HttpServer(AbstractAsyncioServer):

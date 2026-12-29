@@ -16,8 +16,13 @@ Changelog
 
 Features:
 
+* Added the ``mara run`` command - see :doc:`app`
+* Added the angel - see :doc:`angel`
 * Added ``SSHServer`` to accept connections over SSH, using ``asyncssh``
 * Added ``AsgiServer`` to serve ASGI applications
+* Added ``Mara.state``, a ``DictStore`` which is kept across restarts
+* Added ``FreezeApp``, ``ThawApp``, ``FreezeConnection`` and ``ThawConnection`` events
+* Added ``freeze()`` and ``thaw()`` to timers
 
 Changes:
 
@@ -31,6 +36,9 @@ Changes:
 
 Bugfixes:
 
+* Fixed an unmatched event handler stopping the event
+* Fixed ``DictStore`` restoring values
+* Fixed ``PeriodicTimer(strict=True)`` drifting after its first run
 * Fixed server event handlers crashing
 * Fixed ``ListenStop`` not firing when a server stops
 * Fixed websocket connection issues
@@ -55,6 +63,9 @@ Upgrading from 2.1.1
     again not installed by default. If you use the telnet or HTTP servers, install the
     matching extra - for example ``pip install mara[telnet,http]``, or
     ``uv add mara[all]``.
+
+3.  Custom timers which subclass ``AbstractTimer`` and implement ``next_due()`` should
+    now subclass ``DueTimer``.
 
 
 2.1.1, 2024-05-19

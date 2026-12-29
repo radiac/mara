@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import asyncio
-from typing import TYPE_CHECKING, Protocol
+import os
+from typing import TYPE_CHECKING, Any, Protocol
 
+from ...exceptions import UnserialisableError
 from .base import AbstractConnection
 
 
@@ -43,6 +45,20 @@ class SocketMixin(AbstractConnection):
     def __str__(self) -> str:
         ip, port = self.writer.get_extra_info("peername")
         return str(ip)
+
+    def get_transport(self) -> asyncio.Transport:
+        return self.writer.transport
+
+    def freeze(self) -> dict[str, Any]:
+        # OpenSSL holds the state of a TLS connection, which cannot be passed on
+        if self.writer.get_extra_info("ssl_object") is not None:
+            raise UnserialisableError("TLS connections cannot be frozen")
+
+        sock = self.writer.get_extra_info("socket")
+        return {
+            "socket": os.dup(sock.fileno()),
+            "buffer": bytes(self.reader._buffer).hex(),
+        }
 
     async def _write(self, data: bytes):
         self.writer.write(data)

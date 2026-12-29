@@ -4,6 +4,7 @@ import asyncio
 import logging
 from pathlib import Path
 from ssl import Purpose, SSLContext, create_default_context
+from typing import Any
 
 from ..constants import DEFAULT_HOST, DEFAULT_PORT
 from .base import AbstractAsyncioServer
@@ -53,10 +54,22 @@ class AbstractSocketServer(AbstractAsyncioServer):
 
         self.server = await asyncio.start_server(
             client_connected_cb=self.handle_connect,
-            host=self.host,
-            port=self.port,
             ssl=self._ssl_context,
+            **self.get_listen_kwargs(),
         )
+
+    async def thaw_connection(self, state: dict[str, Any]) -> SocketMixin:
+        loop = asyncio.get_running_loop()
+        reader = asyncio.StreamReader()
+        protocol = asyncio.StreamReaderProtocol(reader)
+        transport, _ = await loop.connect_accepted_socket(
+            lambda: protocol, sock=state["socket"]
+        )
+        writer = asyncio.StreamWriter(transport, protocol, reader, loop)
+
+        # Anything the old process had read but not handled
+        reader.feed_data(bytes.fromhex(state["buffer"]))
+        return self.connection_class(server=self, reader=reader, writer=writer)
 
     async def handle_connect(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter

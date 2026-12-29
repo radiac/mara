@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from .base import AbstractTimer
+from .base import DueTimer
 
 
-class PeriodicTimer(AbstractTimer):
+class PeriodicTimer(DueTimer):
     every: int | float
     strict: bool
 

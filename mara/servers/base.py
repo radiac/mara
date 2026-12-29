@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import TYPE_CHECKING
+import os
+import socket
+from typing import TYPE_CHECKING, Any
 
 from ..app import event_manager
 from ..events import Event, ListenStart, ListenStop
@@ -22,7 +24,13 @@ DeferredEventType = tuple[
 
 class AbstractServer:
     app: Mara | None = None
+    host: str
+    port: int
     connections: list[AbstractConnection]
+
+    #: Listening socket to use instead of binding a new one, set when restoring
+    #: after a restart
+    listener: socket.socket | None = None
     _status: Status = Status.IDLE
     _events: list[DeferredEventType]
 
@@ -35,6 +43,44 @@ class AbstractServer:
 
     def __str__(self):
         return self.__class__.__name__
+
+    @property
+    def key(self) -> str:
+        """
+        Identify this server across a restart, to match it with its frozen connections
+
+        A server without a ``host`` and ``port`` must override this to be restarted.
+        """
+        return f"{type(self).__name__}://{self.host}:{self.port}"
+
+    def get_listening_sockets(self) -> list[Any]:
+        """
+        Return the sockets this server is listening on
+        """
+        return []
+
+    def freeze_listener(self) -> int | None:
+        """
+        Return a duplicate of the file descriptor of the listening socket, so that it
+        can be passed to a new process, or None if there is nothing to pass on
+        """
+        sockets = self.get_listening_sockets()
+        if len(sockets) != 1:
+            if sockets:
+                logger.warning(
+                    f"Server {self} listens on {len(sockets)} sockets, "
+                    "so cannot pass its socket on"
+                )
+            return None
+        return os.dup(sockets[0].fileno())
+
+    def get_listen_kwargs(self) -> dict[str, Any]:
+        """
+        Return the arguments which tell asyncio where to listen
+        """
+        if self.listener is not None:
+            return {"sock": self.listener}
+        return {"host": self.host, "port": self.port}
 
     async def run(self, app: Mara):
         """
@@ -84,6 +130,26 @@ class AbstractServer:
         Register a new connection and start the lifecycle
         """
         logger.info(f"[{self}] Connection from {connection}")
+        self.connections.append(connection)
+        connection.run()
+
+    async def thaw_connection(self, state: dict[str, Any]) -> AbstractConnection:
+        """
+        Create a connection from the state returned by its ``freeze()`` method
+
+        If the connection froze a ``socket`` file descriptor, it is replaced in
+        ``state`` by a non-blocking ``socket.socket`` for the same descriptor.
+
+        A server whose connections can be frozen must implement this.
+        """
+        raise NotImplementedError(f"{self} cannot restore connections")
+
+    async def thawed(self, connection: AbstractConnection):
+        """
+        Register a connection which has been restored after a restart, and start its
+        lifecycle
+        """
+        logger.info(f"[{self}] Connection {connection} restored")
         self.connections.append(connection)
         connection.run()
 
@@ -152,6 +218,11 @@ class AbstractAsyncioServer(AbstractServer):
             # serve_forever raises this when the server is closed by stop()
             if self._status != Status.STOPPING:
                 raise
+
+    def get_listening_sockets(self) -> list[Any]:
+        if not hasattr(self, "server"):
+            return []
+        return list(self.server.sockets)
 
     def stop(self):
         """

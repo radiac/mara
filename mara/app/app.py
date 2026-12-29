@@ -1,17 +1,36 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import os
 import signal
+import sys
 import threading
 import warnings
-from typing import TYPE_CHECKING, Any, Callable, Coroutine, List
+from typing import TYPE_CHECKING, Any, Callable, Coroutine
 
 from .. import constants
-from ..events import Event, PostStart, PostStop, PreStart, PreStop
+from ..angel import Angel
+from ..angel.client import AngelClient
+from ..events import (
+    Event,
+    FreezeApp,
+    PostRestart,
+    PostStart,
+    PostStop,
+    PreStart,
+    PreStop,
+    ThawApp,
+)
+from ..exceptions import ThawError
 from ..status import Status
+from ..storage.base import Store
+from ..storage.dict import DictStore
 from . import event_manager
 from .logging import configure as configure_logging
+from .servers import ServerRegistry
+from .timers import TimerRegistry
 
 
 if TYPE_CHECKING:
@@ -32,10 +51,16 @@ class Mara:
     """
 
     loop: asyncio.AbstractEventLoop | None = None
-    servers: List[AbstractServer]
+    servers: ServerRegistry
     events: event_manager.EventManager
-    timers: List[AbstractTimer]
+    timers: TimerRegistry
+
+    #: State which is kept when the app restarts
+    state: Store
     _status: Status = Status.IDLE
+
+    #: Connection to the angel, if the app was started by one
+    _angel: AngelClient | None = None
 
     #: Set by stop(), ends the main loop. None when the app is not running
     _stop_event: asyncio.Event | None = None
@@ -44,8 +69,9 @@ class Mara:
     _force_shutdown: asyncio.Event | None = None
 
     def __init__(self):
-        self.servers = []
-        self.timers = []
+        self.servers = ServerRegistry(self)
+        self.timers = TimerRegistry(self)
+        self.state = DictStore()
 
         self.events = event_manager.EventManager(self)
 
@@ -70,6 +96,8 @@ class Mara:
         """
         if server.task is None:
             logger.debug(f"Running server {server}")
+            if self._angel:
+                self._angel.adopt_listener(server)
             server.task = self.create_task(server.run(self))
 
     def remove_server(self, server: AbstractServer):
@@ -114,8 +142,6 @@ class Mara:
             self.create_task(timer.run(self))
             logger.debug(f"Timer {timer} stopped")
 
-            # TODO: extend self.create_task to callback to a fn to clean up self.timers
-
         return timer
 
     def run(self):
@@ -130,6 +156,12 @@ class Mara:
             pass
         else:
             raise RuntimeError("Mara.run() cannot be called from a running event loop")
+
+        self._angel = AngelClient.from_environment(self)
+        if self._angel:
+            self._angel.connect()
+        else:
+            logger.info("Running without angel")
 
         self._status = Status.STARTING
         self.loop = loop = asyncio.new_event_loop()
@@ -165,12 +197,78 @@ class Mara:
             # Loop has terminated
             asyncio.run(self.events.trigger(PostStop()))
 
+    def angel(self):
+        """
+        Run the app under an angel
+
+        Starts an angel, or if there is already an angel, runs the app.
+        """
+        if os.environ.get(constants.ANGEL_ENV_VAR):
+            self.run()
+            return
+
+        command = [sys.executable, *sys.orig_argv[1:]]
+        sys.exit(asyncio.run(Angel(command).run()))
+
+    async def freeze(self) -> dict[str, Any]:
+        """
+        Freeze the app's state, timers and servers so that it can be restarted
+
+        Returns a dict which is safe to serialise to json, for ``thaw()``.
+        """
+        # Avoid circular import
+        from .. import __version__
+
+        # Servers go first, so connection handlers can change the app state
+        frozen_servers = await self.servers.freeze()
+
+        event = FreezeApp(json.loads(await self.state.store()))
+        await self.events.trigger(event)
+
+        return {
+            "format": constants.FREEZE_FORMAT,
+            "mara": __version__,
+            "state": event.state,
+            "timers": self.timers.freeze(),
+            **frozen_servers,
+        }
+
+    async def thaw(
+        self, frozen: dict[str, Any], sockets: dict[str, int] | None = None
+    ) -> None:
+        """
+        Restore the app's state, timers and servers
+
+        Call this before the app starts.
+
+        Raises ``ThawError`` if the data is not in a format this version of Mara can
+        read.
+
+        Arguments:
+            frozen (dict): Frozen data from ``freeze()``
+            sockets (dict): File descriptors by name, as this process knows them.
+                Defaults to the descriptors in ``frozen``, for a process which
+                inherited them.
+        """
+        if frozen.get("format") != constants.FREEZE_FORMAT:
+            raise ThawError(
+                f"Cannot thaw data in format {frozen.get('format')!r}, expected "
+                f"{constants.FREEZE_FORMAT}"
+            )
+
+        self.state = await type(self.state).restore(json.dumps(frozen["state"]))
+        await self.events.trigger(ThawApp(frozen["state"]))
+        self.timers.thaw(frozen["timers"])
+        await self.servers.thaw(frozen, sockets)
+
     async def _main(self):
         """
         Start up, run until stop() is called, then shut down
         """
         try:
             logger.debug("Loop starting")
+            if self._angel:
+                await self._start_with_angel()
             await self.events.trigger(PreStart())
 
             # A stop requested while starting up skips straight to shutting down
@@ -184,6 +282,8 @@ class Mara:
                 logger.debug("Loop running")
                 self._status = Status.RUNNING
                 await self.events.trigger(PostStart())
+                if self._angel and self._angel.frozen:
+                    await self.events.trigger(PostRestart())
                 await self._stop_event.wait()
         finally:
             logger.debug("Loop stopping")
@@ -191,11 +291,48 @@ class Mara:
             await self.events.trigger(PreStop())
             await self._shutdown_tasks()
 
+    async def _start_with_angel(self) -> None:
+        """
+        Restore what the previous process froze, and start talking to the angel
+        """
+        for server in self.servers:
+            self._angel.adopt_listener(server)
+
+        if self._angel.frozen:
+            try:
+                await self.thaw(self._angel.frozen, self._angel.sockets)
+            except Exception:
+                logger.exception("Could not restore the app after the restart")
+                self._angel.send({"type": "failed"})
+                raise
+        self._angel.start()
+
+    def restart(self) -> bool:
+        """
+        Ask the angel to restart the app, keeping its connections
+
+        Returns False if the app was not started by the angel.
+        """
+        if self._angel is None:
+            logger.warning("Cannot restart without the angel - start with ``mara``")
+            return False
+        self._angel.send({"type": "restart"})
+        return True
+
+    def resume(self, frozen: dict[str, Any] | None = None) -> None:
+        """
+        Carry on after ``freeze()`` when the restart has been abandoned
+
+        Arguments:
+            frozen (dict): The dict returned by ``freeze()``, to release what it holds
+        """
+        self.servers.resume(frozen)
+
     def _install_signal_handlers(
         self, loop: asyncio.AbstractEventLoop
     ) -> Callable[[], None]:
         """
-        Shut down on SIGINT and SIGTERM
+        Shut down on SIGINT and SIGTERM, and restart on SIGHUP if there is an angel
 
         Returns a function which restores the previous handlers.
         """
@@ -204,10 +341,14 @@ class Mara:
             logger.debug("Not in main thread, not handling signals")
             return lambda: None
 
+        handlers = {sig: self._handle_signal for sig in SHUTDOWN_SIGNALS}
+        if self._angel:
+            handlers[signal.SIGHUP] = self._handle_hangup
+
         previous = {}
-        for sig in SHUTDOWN_SIGNALS:
+        for sig, handler in handlers.items():
             previous[sig] = signal.getsignal(sig)
-            loop.add_signal_handler(sig, self._handle_signal, sig)
+            loop.add_signal_handler(sig, handler, sig)
 
         def restore():
             for sig, handler in previous.items():
@@ -216,6 +357,10 @@ class Mara:
                 signal.signal(sig, handler)
 
         return restore
+
+    def _handle_hangup(self, sig: signal.Signals) -> None:
+        logger.info(f"Received {sig.name}, restarting")
+        self.restart()
 
     def _handle_signal(self, sig: signal.Signals) -> None:
         """

@@ -26,6 +26,9 @@ keywords = ["socket", "telnet", "ssh", "http", "websocket", "asgi"]
 requires-python = ">=3.11"
 dependencies = []
 
+[project.scripts]
+mara = "mara.cli:main"
+
 [project.optional-dependencies]
 telnet = ["telnetlib3"]
 http = ["aiohttp"]

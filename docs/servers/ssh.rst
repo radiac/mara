@@ -96,6 +96,24 @@ There are three ways to handle authentication:
 Specify ``auth`` or ``server_factory``, not both.
 
 
+.. _ssh_restarts:
+
+Restarts
+========
+
+An SSH session is kept when the app restarts - see :doc:`../angel`. Sessions which
+cannot be kept are closed. These are:
+
+* those using any cipher other than ``chacha20-poly1305@openssh.com``, or compression
+* those which are exchanging keys, or are using port forwarding or more than one
+  channel
+* subsystems, such as SFTP
+
+The frozen state of a session contains its encryption keys, so a ``FreezeConnection``
+handler or storage which writes it anywhere other than back to Mara should treat it as
+a secret.
+
+
 API
 ===
 

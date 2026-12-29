@@ -9,15 +9,15 @@ from __future__ import annotations
 import contextlib
 from typing import Any, Callable, Iterator
 
+from ..constants import DEFAULT_HOST, DEFAULT_PORT
+from ..status import Status
+from .base import AbstractServer
+
 
 try:
     import uvicorn
 except ImportError:
     raise ImportError("uvicorn not found - pip install mara[asgi]") from None
-
-from ..constants import DEFAULT_HOST, DEFAULT_PORT
-from ..status import Status
-from .base import AbstractServer
 
 
 #: Key in the ASGI scope which holds the :class:`~mara.app.app.Mara` instance
@@ -92,7 +92,13 @@ class AsgiServer(AbstractServer):
         self.server = UvicornServer(config)
 
     async def listen_loop(self):
-        await self.server.serve()
+        sockets = [self.listener] if self.listener is not None else None
+        await self.server.serve(sockets=sockets)
+
+    def get_listening_sockets(self):
+        if not hasattr(self, "server"):
+            return []
+        return [sock for listener in self.server.servers for sock in listener.sockets]
 
     def stop(self):
         super().stop()

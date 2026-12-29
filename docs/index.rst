@@ -21,6 +21,7 @@ Contents
     install
     cookbook
     app
+    angel
     logging
     servers/index
     events

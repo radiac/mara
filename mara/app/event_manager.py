@@ -159,7 +159,7 @@ class EventManager:
                 and getattr(event, filter_key) == filter_value
                 for filter_key, filter_value in filters.items()
             ):
-                return
+                continue
 
             # Pass to the handler
             await handler(event)

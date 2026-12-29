@@ -14,8 +14,8 @@ class DictStore(Store, dict):
 
     * ``freeze_KEY(key:str, value:Any) -> Any`` which must return a value serialisable
       by ``json``, and
-    * ``thaw_KEY(key:str, value:Any) -> Any`` which converts the frozen value back into
-      the real value
+    * ``thaw_KEY(key:str, value:Any) -> Any`` which must be a ``classmethod`` or
+      ``staticmethod``, and which converts the frozen value back into the real value
 
     replacing ``KEY`` with the key of the special case value.
     """
@@ -72,7 +72,7 @@ class DictStore(Store, dict):
 
     @classmethod
     async def _thaw_item(cls, key: str, value: Any) -> Any:
-        thaw_fn_name = f"freeze_{key}"
+        thaw_fn_name = f"thaw_{key}"
         if thaw_fn_name in dir(cls):
             # can't use hasattr/getattr because of __getattr__
             thaw_fn = getattr(cls, thaw_fn_name)

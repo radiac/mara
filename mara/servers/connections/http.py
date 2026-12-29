@@ -1,7 +1,11 @@
-from aiohttp import WSMsgType
-from aiohttp.web import Request, WebSocketResponse
-
 from .base import AbstractConnection
+
+
+try:
+    from aiohttp import WSMsgType
+    from aiohttp.web import Request, WebSocketResponse
+except ImportError:
+    raise ImportError("aiohttp not found - pip install mara[http]") from None
 
 
 class WebSocketConnection(AbstractConnection[str]):

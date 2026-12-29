@@ -1,13 +1,16 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import asyncio
+import os
+from typing import TYPE_CHECKING, Any
 
-from telnetlib3 import TelnetReader, TelnetWriter
-
+from ...exceptions import UnserialisableError
 from .base import AbstractConnection
 
 
 if TYPE_CHECKING:
+    from telnetlib3 import TelnetReader, TelnetWriter
+
     from ..servers.telnet import TelnetServer
 
 
@@ -33,6 +36,34 @@ class TelnetConnection(AbstractConnection[str]):
             ip, port = self.writer.get_extra_info("peername")
             self._str = str(ip)
         return self._str
+
+    def get_transport(self) -> asyncio.Transport:
+        return self.writer.transport
+
+    def freeze(self) -> dict[str, Any]:
+        writer = self.writer
+        if writer._protocol._mccp2_compressor is not None:
+            raise UnserialisableError("Telnet connection is compressed")
+        if any(writer.pending_option.values()):
+            raise UnserialisableError("Telnet connection is still negotiating")
+
+        sock = writer.transport.get_extra_info("socket")
+        return {
+            "socket": os.dup(sock.fileno()),
+            "buffer": bytes(self.reader._buffer).hex(),
+            "extra": {
+                key: value
+                for key, value in writer._protocol._extra.items()
+                if isinstance(value, (str, int, float, bool, type(None)))
+            },
+            "options": {
+                name: {
+                    option.hex(): enabled
+                    for option, enabled in getattr(writer, f"{name}_option").items()
+                }
+                for name in ("local", "remote", "pending")
+            },
+        }
 
     async def _write(self, data: str):
         # TODO: says it takes bytes but needs str

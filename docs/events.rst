@@ -59,6 +59,17 @@ example, a handler bound to ``events.Connection`` will also be called for
 The order that handlers are bound is still respected.
 
 
+Freeze and thaw events
+======================
+
+These events let your app carry its state across a restart. They are triggered by
+``Mara.freeze()``, which builds a dict of everything to restore, and by ``Mara.thaw()``,
+which restores it. Everything frozen is serialised to json.
+
+``app.state`` and each connection's ``session`` are kept across restarts. Bind the
+events as you would any other, and use them to save anything else your app needs.
+
+
 Writing custom events
 =====================
 

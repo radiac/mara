@@ -9,12 +9,6 @@ from __future__ import annotations
 from asyncio import sleep
 from typing import TYPE_CHECKING
 
-
-try:
-    from aiohttp import web
-except ImportError:
-    raise ImportError("aiohttp not found - pip install mara[http]") from None
-
 from .. import constants
 from ..status import Status
 from .base import AbstractAsyncioServer, AbstractServer
@@ -23,6 +17,11 @@ from .connections.http import WebSocketConnection
 
 if TYPE_CHECKING:
     from ..app import Mara
+
+try:
+    from aiohttp import web
+except ImportError:
+    raise ImportError("aiohttp not found - pip install mara[http]") from None
 
 
 class WebSocketServer(AbstractServer):
@@ -34,9 +33,14 @@ class WebSocketServer(AbstractServer):
 
     connection_class = WebSocketConnection
 
-    def __init__(self, http_server: HttpServer):
+    def __init__(self, http_server: HttpServer, path: str):
         self.http_server = http_server
+        self.path = path
         super().__init__()
+
+    @property
+    def key(self) -> str:
+        return f"{self.http_server.key}{self.path}"
 
     async def listen_loop(self):
         # Keep the server active
@@ -105,8 +109,7 @@ class HttpServer(AbstractAsyncioServer):
         self.handler = self.web_app.make_handler(**self.handler_kwargs)
         self.server = await loop.create_server(
             protocol_factory=self.handler,
-            host=self.host,
-            port=self.port,
+            **self.get_listen_kwargs(),
         )
 
     async def shutdown(self):
@@ -146,7 +149,7 @@ class HttpServer(AbstractAsyncioServer):
         return self.add_route("*", path, **kwargs)
 
     def create_websocket(self, path: str):
-        ws = WebSocketServer(self)
+        ws = WebSocketServer(self, path)
         self.add_get(path)(ws.handle_connect)
         self.websockets.append(ws)
         if self.app:

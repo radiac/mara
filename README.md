@@ -3,10 +3,10 @@
 An asynchronous event-based python framework designed for building TCP/IP services - run
 multiple socket, telnet, SSH, HTTP and websocket servers from a single async process.
 
-[![PyPI](https://img.shields.io/pypi/v/mara.svg)](https://pypi.org/project/mara/)
-[![Documentation Status](https://readthedocs.org/projects/python-mara/badge/?version=latest)](https://python-mara.readthedocs.io/en/latest/?badge=latest)
-[![Tests](https://github.com/radiac/mara/actions/workflows/ci.yml/badge.svg)](https://github.com/radiac/mara/actions/workflows/ci.yml)
-[![Test coverage](https://codecov.io/gh/radiac/mara/branch/main/graph/badge.svg?token=BCNM45T6GI)](https://codecov.io/gh/radiac/mara)
+[![PyPI](https://img.shields.io/pypi/v/mara.svg?style=for-the-badge)](https://pypi.org/project/mara/)
+[![Documentation](https://img.shields.io/readthedocs/python-mara?style=for-the-badge)](https://python-mara.readthedocs.io/en/latest/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/radiac/mara/ci.yml?branch=main&style=for-the-badge)](https://github.com/radiac/mara/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/codecov/c/github/radiac/mara/main?token=BCNM45T6GI&style=for-the-badge)](https://codecov.io/gh/radiac/mara)
 
 * Project site: https://radiac.net/projects/mara/
 * Source code: https://github.com/radiac/mara

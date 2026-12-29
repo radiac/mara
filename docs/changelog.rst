@@ -11,8 +11,8 @@ are available by installing the development branch from github (see
 Changelog
 =========
 
-2.2.0
------
+2.2.0, 2026-12-29
+-----------------
 
 Features:
 

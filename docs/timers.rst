@@ -27,6 +27,8 @@ Timer instances are actually callable as decorators, so the above is shorthand f
     timer(tick)
 
 
+.. _custom_timers:
+
 Custom timers
 =============
 

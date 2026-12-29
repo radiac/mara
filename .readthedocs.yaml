@@ -7,7 +7,7 @@ version: 2
 build:
   os: ubuntu-24.04
   tools:
-    python: "3.15"
+    python: "3.14"
   jobs:
     post_install:
       # Install mara with all its extras so autodoc can import every server

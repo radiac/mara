@@ -46,18 +46,23 @@ app.add_server(SocketServer(host="127.0.0.1", port=9000))
 @app.on(events.Receive)
 async def echo(event: events.Receive):
     event.connection.write(event.data)
-
-
-app.run()
 ```
 
 Save it as `echo.py` and run it:
 
 ```
-$ python echo.py
+$ mara run echo.py
 Server listening: Socket 127.0.0.1:9000
 ```
 
+Or run it using the angel process, which persists existing connections over restarts:
+```
+$ mara angel echo.py
+Server listening: Socket 127.0.0.1:9000
+
+$ pkill -HUP -f "mara angel echo.py"
+Server listening: Socket 127.0.0.1:9000
+```
 
 ## More examples
 
